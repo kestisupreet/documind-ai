@@ -35,7 +35,7 @@ def extract_scanned_pdf(pdf_path):
         documents.append(
             Document(
                 page_content=extracted_text,
-                metadata={"page": page_number}
+                metadata={"page": page_number + 1}
             )
         )
 

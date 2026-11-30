@@ -1,20 +1,23 @@
 
-from pathlib import Path
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 
-project_root = Path(__file__).resolve().parent.parent
+from src.vector_store import get_embeddings
+from src.storage import get_index_path
 
-def load_vector_store():
 
-    embeddings = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2",
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True}
-    )
+def load_vector_store(workspace_id="default"):
+
+    index_path = get_index_path(workspace_id)
+
+    if not (index_path / "index.faiss").exists():
+        raise FileNotFoundError(
+            f"No FAISS index found for workspace: {workspace_id}"
+        )
+
+    embeddings = get_embeddings()
 
     vector_store = FAISS.load_local(
-        str(project_root / "faiss_index"),
+        str(index_path),
         embeddings,
         allow_dangerous_deserialization=True
     )
@@ -22,13 +25,24 @@ def load_vector_store():
     return vector_store
 
 
-def search_documents(question, k=3):
+def search_documents(
+    question,
+    k=3,
+    workspace_id="default",
+    source_filter=None
+):
 
-    vector_store = load_vector_store()
+    vector_store = load_vector_store(workspace_id)
+
+    search_filter = None
+
+    if source_filter:
+        search_filter = {"source": source_filter}
 
     results = vector_store.similarity_search(
         question,
-        k=k
+        k=k,
+        filter=search_filter
     )
 
     return results

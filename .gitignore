@@ -18,3 +18,16 @@ faiss_index/
 # IDE
 .vscode/
 .idea/
+# Local application data
+storage/
+
+# Backup files
+app_backup.py
+src_backup/
+
+# Temporary development tests
+test_persistent_vector.py
+test_rebuild.py
+test_retrieval.py
+test_storage.py
+test_workspaces.py
